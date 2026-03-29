@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Disallow: /portal-admin.html
+Disallow: /payment-checkout.html
+
+Sitemap: https://labdevgamo.web.app/sitemap.xml

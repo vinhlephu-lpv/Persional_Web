@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="LabDevGaMo - Admin Portal">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <link rel="canonical" href="https://labdevgamo.web.app/portal-admin.html">
+    <title>Admin Portal - LabDevGaMo</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="assets/css/main.css">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="index.html" class="logo">LABDEVGAMO</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Products</a></li>
+                <li><a href="https://github.com/vinhlephu-lpv/Positive-Tool" target="_blank">GitHub</a></li>
+                <li><a href="https://youtube.com/@devgamo2802?si=bMzZb5co-iQfG7VN" target="_blank">YouTube</a></li>
+                <li><a href="https://www.facebook.com/share/1N3z7ANk1e/" target="_blank">Facebook</a></li>
+                <li><a href="#" class="text-gradient">Admin Portal</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Login Section -->
+    <section id="loginSection" class="login-container">
+        <div class="glass-card login-box">
+            <h2 class="text-gradient">Admin Login</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="emailInput">Email</label>
+                    <input
+                        type="email"
+                        id="emailInput"
+                        class="form-input"
+                        placeholder="admin@labdevgamo.com"
+                        required
+                    >
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="passwordInput">Password</label>
+                    <input
+                        type="password"
+                        id="passwordInput"
+                        class="form-input"
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+                <div id="loginError" class="toast error" style="display: none; position: relative; margin-bottom: 20px;"></div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i data-lucide="log-in"></i>
+                    Sign In
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Admin Section (Hidden until authenticated) -->
+    <section id="adminSection" class="admin-container" style="display: none;">
+        <!-- Admin Header -->
+        <div class="admin-header">
+            <div>
+                <h1 class="text-gradient">The Forge</h1>
+                <p style="color: var(--color-text-muted);">Logged in as: <span id="userEmail"></span></p>
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <button id="addProjectBtn" class="btn btn-primary">
+                    <i data-lucide="plus"></i>
+                    Add Project
+                </button>
+                <button id="logoutBtn" class="btn btn-outline">
+                    <i data-lucide="log-out"></i>
+                    Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Projects Table -->
+        <div class="glass-card" style="padding: 20px; overflow-x: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap;">
+                <p id="permissionStatus" style="color: var(--color-text-muted); margin: 0; font-size: 0.9rem;">Checking write access...</p>
+                <button id="recheckPermissionBtn" class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;">
+                    <i data-lucide="shield-check"></i>
+                    Recheck Access
+                </button>
+            </div>
+
+            <div id="rlsHelpBox" class="glass-card" style="display: none; padding: 16px; margin-bottom: 16px; border-color: rgba(255, 0, 122, 0.35);">
+                <p style="margin-bottom: 10px; color: var(--color-accent); font-weight: 600;">Supabase RLS is blocking write actions for table projects.</p>
+                <p style="margin-bottom: 10px; color: var(--color-text-muted);">Run this SQL in Supabase SQL Editor to allow authenticated users to manage projects:</p>
+                <pre id="rlsSqlText" style="white-space: pre-wrap; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 12px; font-size: 0.8rem; color: var(--color-text); margin-bottom: 10px;"></pre>
+                <button id="copyRlsSqlBtn" class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;">
+                    <i data-lucide="copy"></i>
+                    Copy SQL
+                </button>
+            </div>
+
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Thumbnail</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Tech Stack</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="projectsTableBody">
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 40px;">
+                            Loading projects...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Project Modal (Add/Edit) -->
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle" class="text-gradient">Add Project</h3>
+                <button class="modal-close" onclick="closeModal()">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="projectForm">
+                <input type="hidden" id="projectId">
+
+                <div class="form-group">
+                    <label class="form-label" for="titleInput">Title *</label>
+                    <input type="text" id="titleInput" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="categorySelect">Category *</label>
+                    <select id="categorySelect" class="form-select" required>
+                        <option value="">Select category</option>
+                        <option value="App">App</option>
+                        <option value="Tool">Tool</option>
+                        <option value="Games">Games</option>
+                        <option value="Web">Web</option>
+                        <option value="Software">Software</option>
+                        <option value="Open-Source">Open-Source</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="descriptionInput">Description (Markdown supported)</label>
+                    <textarea id="descriptionInput" class="form-textarea" rows="4"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="thumbnailInput">Thumbnail (URL or Upload)</label>
+                    <input type="text" id="thumbnailInput" class="form-input" placeholder="Optional URL">
+                    <div style="margin: 10px 0; color: var(--color-text-muted); font-size: 0.85rem;">or upload from your device</div>
+                    <input type="file" id="thumbnailFileInput" class="form-input" accept="image/*">
+                    <div style="display: flex; gap: 10px; margin-top: 10px; align-items: center; flex-wrap: wrap;">
+                        <button type="button" id="uploadThumbnailBtn" class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;">
+                            <i data-lucide="upload"></i>
+                            Upload Thumbnail
+                        </button>
+                        <span id="uploadThumbnailStatus" style="color: var(--color-text-muted); font-size: 0.85rem;"></span>
+                    </div>
+                    <img id="thumbnailPreview" alt="Thumbnail preview" style="display: none; margin-top: 12px; width: 140px; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(0, 242, 255, 0.25);">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="demoLinkInput">Demo Link</label>
+                    <input type="text" id="demoLinkInput" class="form-input" placeholder="Optional">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="downloadInput">Download File Link (.zip/.rar/.7z/...)</label>
+                    <input type="text" id="downloadInput" class="form-input" placeholder="Optional direct file URL">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="githubInput">GitHub Link</label>
+                    <input type="text" id="githubInput" class="form-input" placeholder="Optional GitHub repository URL">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="productFileInput">Upload Product File (optional)</label>
+                    <input type="file" id="productFileInput" class="form-input" accept=".zip,.rar,.7z,.exe,.msi,.apk,.pdf,.txt,.csv,.json,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.mp4,.mp3">
+                    <div style="display: flex; gap: 10px; margin-top: 10px; align-items: center; flex-wrap: wrap;">
+                        <button type="button" id="uploadProductBtn" class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;">
+                            <i data-lucide="file-up"></i>
+                            Upload Product File
+                        </button>
+                        <span id="uploadProductStatus" style="color: var(--color-text-muted); font-size: 0.85rem;"></span>
+                    </div>
+                </div>
+
+<div class="form-group">
+                    <label class="form-label" for="techStackInput">Tech Stack (comma separated)</label>
+                    <input type="text" id="techStackInput" class="form-input" placeholder="React, Unity, C#">
+                </div>
+
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        <i data-lucide="save"></i>
+                        Save Project
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <i data-lucide="alert-triangle" style="width: 60px; height: 60px; color: var(--color-accent); margin-bottom: 20px;"></i>
+            <h3 style="margin-bottom: 15px;">Delete Project?</h3>
+            <p style="color: var(--color-text-muted); margin-bottom: 30px;">
+                This action cannot be undone. The project will be permanently deleted.
+            </p>
+            <div style="display: flex; gap: 15px;">
+                <button id="confirmDeleteBtn" class="btn btn-accent" style="flex: 1;">
+                    <i data-lucide="trash-2"></i>
+                    Delete
+                </button>
+                <button class="btn btn-outline" onclick="closeDeleteModal()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-links">
+                <a href="https://github.com/vinhlephu-lpv/Positive-Tool" target="_blank">GitHub</a>
+                <a href="https://youtube.com/@devgamo2802?si=bMzZb5co-iQfG7VN" target="_blank">YouTube</a>
+                <a href="https://www.facebook.com/share/1N3z7ANk1e/" target="_blank">Facebook</a>
+                <a href="index.html">Home</a>
+            </div>
+            <p class="footer-copyright">
+                Author: Dev Ga Mo. | &copy; 2024 LabDevGaMo Admin Panel
+            </p>
+        </div>
+    </footer>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-analytics-compat.js"></script>
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- App Scripts -->
+    <script src="assets/js/app-init.js"></script>
+    <script src="assets/js/auth-guard.js"></script>
+
+    <!-- Admin Logic -->
+    <script>
+        (function() {
+            'use strict';
+
+            // DOM Elements
+            const projectsTableBody = document.getElementById('projectsTableBody');
+            const addProjectBtn = document.getElementById('addProjectBtn');
+            const projectModal = document.getElementById('projectModal');
+            const projectForm = document.getElementById('projectForm');
+            const modalTitle = document.getElementById('modalTitle');
+            const deleteModal = document.getElementById('deleteModal');
+            const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+            const uploadThumbnailBtn = document.getElementById('uploadThumbnailBtn');
+            const thumbnailFileInput = document.getElementById('thumbnailFileInput');
+            const thumbnailInput = document.getElementById('thumbnailInput');
+            const thumbnailPreview = document.getElementById('thumbnailPreview');
+            const uploadThumbnailStatus = document.getElementById('uploadThumbnailStatus');
+            const productFileInput = document.getElementById('productFileInput');
+            const uploadProductBtn = document.getElementById('uploadProductBtn');
+            const uploadProductStatus = document.getElementById('uploadProductStatus');
+            const permissionStatus = document.getElementById('permissionStatus');
+            const recheckPermissionBtn = document.getElementById('recheckPermissionBtn');
+            const rlsHelpBox = document.getElementById('rlsHelpBox');
+            const rlsSqlText = document.getElementById('rlsSqlText');
+            const copyRlsSqlBtn = document.getElementById('copyRlsSqlBtn');
+
+            const RLS_FIX_SQL = `alter table public.projects enable row level security;
+
+drop policy if exists projects_select_all on public.projects;
+create policy projects_select_all
+on public.projects
+for select
+to anon, authenticated
+using (true);
+
+drop policy if exists projects_insert_client on public.projects;
+create policy projects_insert_client
+on public.projects
+for insert
+to anon, authenticated
+with check (true);
+
+drop policy if exists projects_update_client on public.projects;
+create policy projects_update_client
+on public.projects
+for update
+to anon, authenticated
+using (true)
+with check (true);
+
+drop policy if exists projects_delete_client on public.projects;
+create policy projects_delete_client
+on public.projects
+for delete
+to anon, authenticated
+using (true);`;
+
+            let currentEditId = null;
+            let currentDeleteId = null;
+
+            // Initialize
+            document.addEventListener('DOMContentLoaded', () => {
+                if (rlsSqlText) {
+                    rlsSqlText.textContent = RLS_FIX_SQL;
+                }
+                setupEventListeners();
+                checkWriteAccess();
+            });
+
+            function setupEventListeners() {
+                // Add project button
+                if (addProjectBtn) {
+                    addProjectBtn.addEventListener('click', () => openModal());
+                }
+
+                // Project form submission
+                if (projectForm) {
+                    projectForm.addEventListener('submit', handleSaveProject);
+                }
+
+                // Confirm delete
+                if (confirmDeleteBtn) {
+                    confirmDeleteBtn.addEventListener('click', handleDeleteProject);
+                }
+
+                if (uploadThumbnailBtn) {
+                    uploadThumbnailBtn.addEventListener('click', handleUploadThumbnail);
+                }
+
+                if (thumbnailFileInput) {
+                    thumbnailFileInput.addEventListener('change', handleThumbnailFileChange);
+                }
+
+                if (thumbnailInput) {
+                    thumbnailInput.addEventListener('input', () => {
+                        if (thumbnailInput.value.trim()) {
+                            setThumbnailPreview(thumbnailInput.value.trim());
+                        } else {
+                            clearThumbnailPreview();
+                        }
+                    });
+                }
+
+                if (recheckPermissionBtn) {
+                    recheckPermissionBtn.addEventListener('click', checkWriteAccess);
+                }
+
+                if (copyRlsSqlBtn) {
+                    copyRlsSqlBtn.addEventListener('click', async () => {
+                        try {
+                            if (navigator.clipboard && navigator.clipboard.writeText) {
+                                await navigator.clipboard.writeText(RLS_FIX_SQL);
+                                showToast('Copied SQL policy to clipboard.', 'success');
+                            } else {
+                                showToast('Clipboard API is not available in this browser context.', 'error');
+                            }
+                        } catch (error) {
+                            showToast('Could not copy SQL automatically.', 'error');
+                        }
+                    });
+                }
+
+                if (uploadProductBtn) {
+                    uploadProductBtn.addEventListener('click', handleUploadProductFile);
+                }
+
+                if (productFileInput) {
+                    productFileInput.addEventListener('change', () => {
+                        const file = productFileInput.files && productFileInput.files[0];
+                        uploadProductStatus.textContent = file ? `Selected: ${file.name}` : '';
+                    });
+                }
+
+                // Close modals on backdrop click
+                projectModal.addEventListener('click', (e) => {
+                    if (e.target === projectModal) closeModal();
+                });
+                deleteModal.addEventListener('click', (e) => {
+                    if (e.target === deleteModal) closeDeleteModal();
+                });
+            }
+
+            // Load projects for admin table
+            window.loadAdminProjects = async function() {
+                projectsTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 40px;">
+                            Loading projects...
+                        </td>
+                    </tr>
+                `;
+
+                try {
+                    const projects = await window.LabDevGaMo.getProjects();
+                    renderProjectsTable(projects);
+                } catch (error) {
+                    console.error('Error loading projects:', error);
+                    projectsTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: var(--color-accent);">
+                                Error loading projects
+                            </td>
+                        </tr>
+                    `;
+                }
+            };
+
+            function renderProjectsTable(projects) {
+                if (!projects || projects.length === 0) {
+                    projectsTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px;">
+                                No projects found. Click "Add Project" to create one.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                projectsTableBody.innerHTML = projects.map(project => `
+                    <tr>
+                        <td>
+                            <img
+                                src="${escapeHtml(resolveThumbnail(project)) || 'https://via.placeholder.com/60x40/0a0a0a/00f2ff?text=No'}"
+                                alt="${escapeHtml(project.title)}"
+                                style="width: 60px; height: 40px; object-fit: cover; border-radius: 4px;"
+                                onerror="this.src='https://via.placeholder.com/60x40/0a0a0a/00f2ff?text=No'"
+                            >
+                        </td>
+                        <td>${escapeHtml(project.title)}</td>
+                        <td><span class="category">${escapeHtml(resolveCategoryLabel(project.category))}</span></td>
+                        <td>${(project.tech_stack || []).slice(0, 3).map(t => `<span class="tech-tag">${escapeHtml(t)}</span>`).join(' ')}</td>
+                        <td>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn btn-outline" style="padding: 8px 15px; font-size: 0.8rem;" onclick="editProject('${project.id}')">
+                                    <i data-lucide="edit-2" style="width: 14px; height: 14px;"></i>
+                                    Edit
+                                </button>
+                                <button class="btn btn-accent" style="padding: 8px 15px; font-size: 0.8rem;" onclick="openDeleteModal('${project.id}')">
+                                    <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                    Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+
+                // Reinitialize icons
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
+            }
+
+            // Open modal for add/edit
+            window.openModal = function(project = null) {
+                currentEditId = project ? project.id : null;
+                modalTitle.textContent = project ? 'Edit Project' : 'Add Project';
+
+                // Reset form
+                projectForm.reset();
+                document.getElementById('projectId').value = '';
+                clearThumbnailPreview();
+                uploadThumbnailStatus.textContent = '';
+                if (uploadProductStatus) {
+                    uploadProductStatus.textContent = '';
+                }
+
+                // Fill form if editing
+                if (project) {
+                    document.getElementById('projectId').value = project.id;
+                    document.getElementById('titleInput').value = project.title || '';
+                    document.getElementById('categorySelect').value = resolveCategoryValue(project.category);
+                    document.getElementById('descriptionInput').value = project.description || '';
+                    document.getElementById('thumbnailInput').value = resolveThumbnail(project) || '';
+                    document.getElementById('demoLinkInput').value = project.demo_link || project.demo_url || '';
+                    const directCandidates = [project.download, project.download_link, project.download_url]
+                        .map(v => (v || '').trim())
+                        .filter(v => v && !/github\.com/i.test(v));
+                    const githubCandidates = [project.github_link, project.source_link, project.download_url, project.download, project.download_link]
+                        .map(v => (v || '').trim())
+                        .filter(v => /github\.com/i.test(v));
+                    const directDownload = directCandidates[0] || '';
+                    const githubLink = githubCandidates[0] || '';
+
+                    document.getElementById('downloadInput').value = directDownload;
+                    document.getElementById('githubInput').value = githubLink;
+
+                    document.getElementById('techStackInput').value = (project.tech_stack || []).join(', ');
+
+                    if (resolveThumbnail(project)) {
+                        setThumbnailPreview(resolveThumbnail(project));
+                    }
+                }
+
+                projectModal.classList.add('active');
+
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
+            };
+
+            window.closeModal = function() {
+                projectModal.classList.remove('active');
+                currentEditId = null;
+            };
+
+            // Edit project
+            window.editProject = async function(id) {
+                const project = await window.LabDevGaMo.getProjectById(id);
+                if (project) {
+                    openModal(project);
+                }
+            };
+
+            // Save project (create or update)
+            async function handleSaveProject(e) {
+                e.preventDefault();
+
+                const projectData = buildProjectPayload();
+
+                const submitBtn = projectForm.querySelector('button[type="submit"]');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i data-lucide="loader"></i> Saving...';
+
+                try {
+                    let result;
+                    if (currentEditId) {
+                        result = await window.LabDevGaMo.updateProject(currentEditId, projectData);
+                    } else {
+                        result = await window.LabDevGaMo.createProject(projectData);
+                    }
+
+                    if (result.success) {
+                        showToast(currentEditId ? 'Project updated successfully!' : 'Project created successfully!', 'success');
+                        closeModal();
+                        loadAdminProjects();
+                    } else {
+                        if (result.error === 'RLS_DENIED') {
+                            showRlsHelp(result.details);
+                            showToast('Write blocked by Supabase RLS. Run SQL policy below, then recheck.', 'error');
+                        } else if (result.error === 'CATEGORY_CHECK_FAILED') {
+                            showToast('Category is rejected by DB constraint. Allow these values in Supabase: App, Tool, Games, Web, Software, Open-Source.', 'error');
+                        } else {
+                            showToast(result.error || 'An error occurred', 'error');
+                        }
+                    }
+                } catch (error) {
+                    showToast(error.message || 'An error occurred', 'error');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i data-lucide="save"></i> Save Project';
+                    if (typeof lucide !== 'undefined') {
+                        lucide.createIcons();
+                    }
+                }
+            }
+
+            async function checkWriteAccess() {
+                if (!permissionStatus) return;
+
+                permissionStatus.textContent = 'Checking write access...';
+                permissionStatus.style.color = 'var(--color-text-muted)';
+
+                if (recheckPermissionBtn) {
+                    recheckPermissionBtn.disabled = true;
+                }
+
+                try {
+                    const result = await window.LabDevGaMo.checkProjectWriteAccess();
+
+                    if (result.success) {
+                        permissionStatus.textContent = 'Write access is ready.';
+                        permissionStatus.style.color = 'var(--color-success)';
+                        hideRlsHelp();
+                        return;
+                    }
+
+                    if (result.error === 'RLS_DENIED') {
+                        permissionStatus.textContent = 'Write blocked by Supabase RLS policy.';
+                        permissionStatus.style.color = 'var(--color-warning)';
+                        showRlsHelp(result.details);
+                        return;
+                    }
+
+                    permissionStatus.textContent = `Write check failed: ${result.error || 'unknown error'}`;
+                    permissionStatus.style.color = 'var(--color-accent)';
+                } catch (error) {
+                    permissionStatus.textContent = `Write check failed: ${error.message || 'unknown error'}`;
+                    permissionStatus.style.color = 'var(--color-accent)';
+                } finally {
+                    if (recheckPermissionBtn) {
+                        recheckPermissionBtn.disabled = false;
+                    }
+                }
+            }
+
+            function showRlsHelp(details) {
+                if (rlsHelpBox) {
+                    rlsHelpBox.style.display = 'block';
+                }
+                if (details && permissionStatus) {
+                    permissionStatus.textContent = `RLS detail: ${details}`;
+                    permissionStatus.style.color = 'var(--color-warning)';
+                }
+            }
+
+            function hideRlsHelp() {
+                if (rlsHelpBox) {
+                    rlsHelpBox.style.display = 'none';
+                }
+            }
+
+            function buildProjectPayload() {
+                const title = document.getElementById('titleInput').value.trim();
+                const category = document.getElementById('categorySelect').value.trim();
+                const description = document.getElementById('descriptionInput').value.trim();
+                const thumbnail = document.getElementById('thumbnailInput').value.trim();
+                const demoLink = document.getElementById('demoLinkInput').value.trim();
+                const downloadLink = document.getElementById('downloadInput').value.trim();
+                const githubLink = document.getElementById('githubInput').value.trim();
+
+                return {
+                    title,
+                    category,
+                    description,
+                    thumbnail,
+                    demo_link: demoLink,
+                    download: downloadLink,
+                    github_link: githubLink,
+                    tech_stack: document.getElementById('techStackInput').value
+                        .split(',')
+                        .map(t => t.trim())
+                        .filter(t => t)
+                };
+            }
+
+            async function handleUploadProductFile() {
+                const file = productFileInput.files && productFileInput.files[0];
+                if (!file) {
+                    showToast('Please choose a product file first.', 'error');
+                    return;
+                }
+
+                uploadProductBtn.disabled = true;
+                uploadProductBtn.innerHTML = '<i data-lucide="loader"></i> Uploading...';
+                uploadProductStatus.textContent = '';
+
+                try {
+                    const result = await window.LabDevGaMo.uploadProductFile(file);
+                    if (!result.success) {
+                        showToast(result.error || 'Product file upload failed.', 'error');
+                        return;
+                    }
+
+                    document.getElementById('downloadInput').value = result.url;
+                    uploadProductStatus.textContent = `Uploaded: ${result.fileName}`;
+                    showToast('Product file uploaded and file download link updated.', 'success');
+                } catch (error) {
+                    showToast(error.message || 'Product file upload failed.', 'error');
+                } finally {
+                    uploadProductBtn.disabled = false;
+                    uploadProductBtn.innerHTML = '<i data-lucide="file-up"></i> Upload Product File';
+                    if (typeof lucide !== 'undefined') {
+                        lucide.createIcons();
+                    }
+                }
+            }
+
+            function handleThumbnailFileChange() {
+                const file = thumbnailFileInput.files && thumbnailFileInput.files[0];
+                if (!file) {
+                    uploadThumbnailStatus.textContent = '';
+                    return;
+                }
+
+                uploadThumbnailStatus.textContent = `Selected: ${file.name}`;
+                const localPreviewUrl = URL.createObjectURL(file);
+                setThumbnailPreview(localPreviewUrl);
+            }
+
+            async function handleUploadThumbnail() {
+                const file = thumbnailFileInput.files && thumbnailFileInput.files[0];
+                if (!file) {
+                    showToast('Please choose an image first.', 'error');
+                    return;
+                }
+
+                uploadThumbnailBtn.disabled = true;
+                uploadThumbnailBtn.innerHTML = '<i data-lucide="loader"></i> Uploading...';
+                uploadThumbnailStatus.textContent = '';
+
+                try {
+                    const result = await window.LabDevGaMo.uploadThumbnail(file);
+                    if (!result.success) {
+                        showToast(result.error || 'Upload failed.', 'error');
+                        return;
+                    }
+
+                    thumbnailInput.value = result.url;
+                    setThumbnailPreview(result.url);
+                    uploadThumbnailStatus.textContent = 'Uploaded successfully.';
+                    showToast('Thumbnail uploaded.', 'success');
+                } catch (error) {
+                    showToast(error.message || 'Upload failed.', 'error');
+                } finally {
+                    uploadThumbnailBtn.disabled = false;
+                    uploadThumbnailBtn.innerHTML = '<i data-lucide="upload"></i> Upload Thumbnail';
+                    if (typeof lucide !== 'undefined') {
+                        lucide.createIcons();
+                    }
+                }
+            }
+
+            function setThumbnailPreview(url) {
+                if (!url) {
+                    clearThumbnailPreview();
+                    return;
+                }
+                thumbnailPreview.src = url;
+                thumbnailPreview.style.display = 'block';
+            }
+
+            function clearThumbnailPreview() {
+                thumbnailPreview.src = '';
+                thumbnailPreview.style.display = 'none';
+            }
+
+            function resolveThumbnail(project) {
+                return project.thumbnail || project.thumbnail_url || project.image_url || '';
+            }
+
+            function resolveCategoryLabel(category) {
+                // Map legacy database categories to canonical labels.
+                const categoryLabels = {
+                    'Game': 'Games',
+                    'Web-Tools': 'Web',
+                    'OpenSource': 'Open-Source'
+                };
+                return categoryLabels[category] || category || 'Uncategorized';
+            }
+
+            function resolveCategoryValue(category) {
+                if (!category) return '';
+                const categoryValues = {
+                    'Game': 'Games',
+                    'Web-Tools': 'Web',
+                    'OpenSource': 'Open-Source'
+                };
+                return categoryValues[category] || category;
+            }
+
+            // Delete modal
+            window.openDeleteModal = function(id) {
+                currentDeleteId = id;
+                deleteModal.classList.add('active');
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
+            };
+
+            window.closeDeleteModal = function() {
+                deleteModal.classList.remove('active');
+                currentDeleteId = null;
+            };
+
+            // Handle delete
+            async function handleDeleteProject() {
+                if (!currentDeleteId) return;
+
+                confirmDeleteBtn.disabled = true;
+                confirmDeleteBtn.innerHTML = '<i data-lucide="loader"></i> Deleting...';
+
+                try {
+                    const result = await window.LabDevGaMo.deleteProject(currentDeleteId);
+
+                    if (result.success) {
+                        showToast('Project deleted successfully!', 'success');
+                        closeDeleteModal();
+                        loadAdminProjects();
+                    } else {
+                        showToast(result.error || 'An error occurred', 'error');
+                    }
+                } catch (error) {
+                    showToast(error.message || 'An error occurred', 'error');
+                } finally {
+                    confirmDeleteBtn.disabled = false;
+                    confirmDeleteBtn.innerHTML = '<i data-lucide="trash-2"></i> Delete';
+                    if (typeof lucide !== 'undefined') {
+                        lucide.createIcons();
+                    }
+                }
+            }
+
+            // Toast notification
+            function showToast(message, type = 'success') {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                document.body.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }
+
+            function escapeHtml(text) {
+                if (!text) return '';
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+        })();
+    </script>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

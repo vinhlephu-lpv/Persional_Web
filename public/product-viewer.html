@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Product detail on LabDevGaMo">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <link rel="canonical" href="https://labdevgamo.web.app/product-viewer.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LabDevGaMo">
+    <meta property="og:title" content="Product Detail - LabDevGaMo">
+    <meta property="og:description" content="Explore product details, demo, source code, and download links on LabDevGaMo.">
+    <meta property="og:url" content="https://labdevgamo.web.app/product-viewer.html">
+    <meta property="og:image" content="https://labdevgamo.web.app/favicon.svg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Product Detail - LabDevGaMo">
+    <meta name="twitter:description" content="Explore product details, demo, source code, and download links on LabDevGaMo.">
+    <meta name="twitter:image" content="https://labdevgamo.web.app/favicon.svg">
+    <title>Product Detail - LabDevGaMo</title>
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="assets/css/main.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="index.html" class="logo">LABDEVGAMO</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Products</a></li>
+                <li><a href="https://github.com/vinhlephu-lpv/Positive-Tool" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                <li><a href="https://youtube.com/@devgamo2802?si=bMzZb5co-iQfG7VN" target="_blank" rel="noopener noreferrer">YouTube</a></li>
+                <li><a href="https://www.facebook.com/share/1N3z7ANk1e/" target="_blank" rel="noopener noreferrer">Facebook</a></li>
+                <li><a href="portal-admin.html">Admin</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="product-detail legacy-detail-page">
+        <div class="container">
+            <div id="detailLoading" class="glass-card detail-panel detail-loading">
+                <i data-lucide="loader-2" class="spin-icon"></i>
+                <p>Loading product detail...</p>
+            </div>
+
+            <div id="detailError" class="glass-card detail-panel detail-error" style="display: none;">
+                <i data-lucide="triangle-alert"></i>
+                <h2>Cannot load product</h2>
+                <p id="detailErrorText">An unexpected error occurred.</p>
+                <a href="index.html" class="btn btn-outline">Back to Products</a>
+            </div>
+
+            <article id="detailContent" class="legacy-detail-content" style="display: none;">
+                <a href="index.html" class="btn btn-outline legacy-back-btn">
+                    <i data-lucide="arrow-left"></i>
+                    Back to Products
+                </a>
+
+                <section class="glass-card legacy-detail-card">
+                    <div class="legacy-thumbnail-column">
+                        <div class="product-thumbnail-frame ratio-19-6">
+                            <img id="detailThumbnail" class="product-thumbnail-image" alt="Product thumbnail" loading="lazy">
+                        </div>
+                    </div>
+
+                    <div class="legacy-info-column">
+                        <p id="detailCategory" class="legacy-category">Category</p>
+                        <h1 id="detailTitle" class="legacy-title text-gradient">Product Title</h1>
+
+                        <span id="detailBadge" class="legacy-download-badge">Free Download</span>
+
+                        <div id="detailActions" class="product-actions legacy-actions"></div>
+
+                        <div class="legacy-tech-section">
+                            <h3>Tech Stack</h3>
+                            <div id="detailTechStack" class="tech-tags legacy-tech-tags"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="glass-card legacy-description-card">
+                    <h2>Description</h2>
+                    <div id="detailDescription" class="description detail-markdown"></div>
+                </section>
+
+                <section id="detailDemoCard" class="glass-card detail-demo-card" style="display: none;">
+                    <h3><i data-lucide="play-circle"></i> Video Demo</h3>
+                    <div id="detailDemoContainer" class="detail-demo-container"></div>
+                </section>
+            </article>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="portal-admin.html">Admin Portal</a>
+                <a href="https://github.com/vinhlephu-lpv/Positive-Tool" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
+            <p class="footer-copyright">
+                Author: Dev Ga Mo. | &copy; 2024 LabDevGaMo.
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-analytics-compat.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="assets/js/app-init.js"></script>
+    <script src="assets/js/seo-manager.js"></script>
+    <script src="assets/js/product-viewer.js"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

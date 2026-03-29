@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#050505"/>
+  <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="32" fill="#00f2ff">L</text>
+  <rect x="8" y="8" width="48" height="48" fill="none" stroke="#00f2ff" stroke-width="2" rx="8"/>
+</svg>

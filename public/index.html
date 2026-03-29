@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="LabDevGaMo - Discover useful apps, tools, games, web projects, and open-source software built by Dev Ga Mo.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <link rel="canonical" href="https://labdevgamo.web.app/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LabDevGaMo">
+    <meta property="og:title" content="LabDevGaMo - Apps, Tools, Games, and Open-Source Projects">
+    <meta property="og:description" content="Discover useful apps, tools, games, web projects, and open-source software built by Dev Ga Mo.">
+    <meta property="og:url" content="https://labdevgamo.web.app/">
+    <meta property="og:image" content="https://labdevgamo.web.app/favicon.svg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LabDevGaMo - Apps, Tools, Games, and Open-Source Projects">
+    <meta name="twitter:description" content="Discover useful apps, tools, games, web projects, and open-source software built by Dev Ga Mo.">
+    <meta name="twitter:image" content="https://labdevgamo.web.app/favicon.svg">
+    <title>LabDevGaMo - Where code turns into solutions!</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="assets/css/main.css">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "LabDevGaMo",
+            "url": "https://labdevgamo.web.app/",
+            "description": "Discover useful apps, tools, games, web projects, and open-source software built by Dev Ga Mo.",
+            "publisher": {
+                "@type": "Person",
+                "name": "Dev Ga Mo"
+            }
+        }
+    </script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="index.html" class="logo">LABDEVGAMO</a>
+            <ul class="nav-links">
+                <li><a href="#products">Products</a></li>
+                <li><a href="https://github.com/vinhlephu-lpv/Positive-Tool" target="_blank">GitHub</a></li>
+                <li><a href="https://youtube.com/@devgamo2802?si=bMzZb5co-iQfG7VN" target="_blank">YouTube</a></li>
+                <li><a href="https://www.facebook.com/share/1N3z7ANk1e/" target="_blank">Facebook</a></li>
+                <li><a href="portal-admin.html">Admin</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1 class="text-gradient">LABDEVGAMO</h1>
+            <p class="slogan">"Where code turns into solutions!"</p>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <i data-lucide="search" class="search-icon"></i>
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-input"
+                    placeholder="Search by title or tech (React, Unity, C#...)"
+                    autocomplete="off"
+                >
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="filter-tabs" id="filterTabs">
+                <button class="filter-tab active" data-filter="All">All</button>
+                <button class="filter-tab" data-filter="App">App</button>
+                <button class="filter-tab" data-filter="Tool">Tool</button>
+                <button class="filter-tab" data-filter="Games">Games</button>
+                <button class="filter-tab" data-filter="Web">Web</button>
+                <button class="filter-tab" data-filter="Software">Software</button>
+                <button class="filter-tab" data-filter="Open-Source">Open-Source</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products">
+        <div class="container">
+            <!-- Loading Skeletons -->
+            <div class="product-grid" id="productGrid">
+                <div class="glass-card skeleton skeleton-card"></div>
+                <div class="glass-card skeleton skeleton-card"></div>
+                <div class="glass-card skeleton skeleton-card"></div>
+                <div class="glass-card skeleton skeleton-card"></div>
+                <div class="glass-card skeleton skeleton-card"></div>
+                <div class="glass-card skeleton skeleton-card"></div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <i data-lucide="inbox" style="width: 80px; height: 80px;"></i>
+                <h3>No products found</h3>
+                <p>Try adjusting your search or filter criteria</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-links">
+                <a href="https://github.com/vinhlephu-lpv/Positive-Tool" target="_blank">GitHub</a>
+                <a href="https://youtube.com/@devgamo2802?si=bMzZb5co-iQfG7VN" target="_blank">YouTube</a>
+                <a href="https://www.facebook.com/share/1N3z7ANk1e/" target="_blank">Facebook</a>
+                <a href="portal-admin.html">Admin Portal</a>
+            </div>
+            <p class="footer-copyright">
+                Author: Dev Ga Mo. | &copy; 2024 LabDevGaMo. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-analytics-compat.js"></script>
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- App Scripts -->
+    <script src="assets/js/app-init.js"></script>
+    <script src="assets/js/seo-manager.js"></script>
+    <script src="assets/js/render-hub.js"></script>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
